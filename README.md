@@ -35,8 +35,8 @@ npm run dev
 ```
 
 `npm run types` writes plugin typings into `.orca/types/`. `npm run dev` asks for
-approval the first time. The worker runs `orca ports --all` and
-`orca browser tab create` through the Orca CLI.
+approval the first time. The worker runs `orca ports --all --worktree path:<workspace>`
+and `orca browser tab create` through the Orca CLI.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks, and pull request notes.
 

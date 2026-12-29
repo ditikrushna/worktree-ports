@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "worktree-ports",
   "name": "Worktree ports",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "See which local port belongs to which worktree, and open that preview.",
   "author": {
     "name": "ditikrushna",

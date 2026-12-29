@@ -7,9 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
 ### Added
 
 - Contributor docs, issue templates, and CI for validate, check, test, and typecheck.
+
+### Fixed
+
+- Port scan now names an open local workspace, so the panel can list servers from the plugin worker.
 
 ## [0.1.0] - 2026-12-29
 

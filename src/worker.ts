@@ -16,7 +16,14 @@ type PortsResult = {
 async function scan(orca: OrcaWorkerApi): Promise<PortSnapshot> {
   try {
     const listed = await orca.host.call('workspace.list')
-    const payload = (await runOrcaJson(['ports', '--all'])) as PortsResult
+    const target = scanWorkspace(listed.workspaces)
+    if (!target) {
+      return emptySnapshot('Open a local worktree to scan ports.')
+    }
+    const payload = (await runOrcaJson(
+      ['ports', '--all', '--worktree', `path:${target.path}`],
+      { cwd: target.path }
+    )) as PortsResult
     if (payload.ok === false) {
       return emptySnapshot(payload.error?.message ?? 'Port scan failed.')
     }
@@ -31,6 +38,13 @@ async function scan(orca: OrcaWorkerApi): Promise<PortSnapshot> {
   } catch (error) {
     return emptySnapshot(error instanceof Error ? error.message : 'Port scan failed.')
   }
+}
+
+function scanWorkspace(
+  workspaces: Array<{ kind: string; path: string; hostId: string | null }>
+): { path: string } | undefined {
+  const local = workspaces.filter((workspace) => !workspace.hostId || workspace.hostId === 'local')
+  return local.find((workspace) => workspace.kind === 'worktree') ?? local[0]
 }
 
 function emptySnapshot(error: string): PortSnapshot {
