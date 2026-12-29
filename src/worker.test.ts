@@ -13,8 +13,9 @@ const workspace = {
 }
 
 test('lists grouped worktree ports from the Orca CLI', async () => {
-  setOrcaRunner(async (args) => {
-    assert.deepEqual(args, ['ports', '--all'])
+  setOrcaRunner(async (args, options) => {
+    assert.deepEqual(args, ['ports', '--all', '--worktree', `path:${workspace.path}`])
+    assert.equal(options?.cwd, workspace.path)
     return JSON.stringify({
       ok: true,
       result: {
@@ -53,6 +54,7 @@ test('opens the owning worktree preview in the built-in browser', async () => {
   setOrcaRunner(async (args) => {
     calls.push(args)
     if (args[0] === 'ports') {
+      assert.deepEqual(args, ['ports', '--all', '--worktree', `path:${workspace.path}`])
       return JSON.stringify({ ok: true, result: { scannedAt: 2, ports: [] } })
     }
     return JSON.stringify({ ok: true, result: { created: true } })
@@ -83,6 +85,48 @@ test('opens the owning worktree preview in the built-in browser', async () => {
     `path:${workspace.path}`,
     '--focus'
   ])
+  await worker.deactivate()
+  resetOrcaRunner()
+})
+
+test('asks for an open local worktree when none are listed', async () => {
+  let scanned = false
+  setOrcaRunner(async () => {
+    scanned = true
+    return JSON.stringify({ ok: true, result: { ports: [] } })
+  })
+
+  const host = mockHost({
+    results: {
+      'workspace.list': { workspaces: [], truncated: false }
+    }
+  })
+  const worker = await mountWorker(main, { host })
+  const snapshot = await worker.request('ports.list')
+  assert.equal(snapshot.error, 'Open a local worktree to scan ports.')
+  assert.equal(scanned, false)
+  await worker.deactivate()
+  resetOrcaRunner()
+})
+
+test('shows the Orca CLI error message when the port scan fails', async () => {
+  setOrcaRunner(async () => {
+    throw new Error(
+      'No Orca workspace contains the current directory: /Applications/Orca.app/Contents/MacOS'
+    )
+  })
+
+  const host = mockHost({
+    results: {
+      'workspace.list': { workspaces: [workspace], truncated: false }
+    }
+  })
+  const worker = await mountWorker(main, { host })
+  const snapshot = await worker.request('ports.list')
+  assert.equal(
+    snapshot.error,
+    'No Orca workspace contains the current directory: /Applications/Orca.app/Contents/MacOS'
+  )
   await worker.deactivate()
   resetOrcaRunner()
 })
