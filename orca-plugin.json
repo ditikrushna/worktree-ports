@@ -1,0 +1,45 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "worktree-ports",
+  "name": "Worktree ports",
+  "version": "0.1.0",
+  "description": "See which local port belongs to which worktree, and open that preview.",
+  "author": {
+    "name": "ditikrushna",
+    "url": "https://github.com/ditikrushna"
+  },
+  "repository": "https://github.com/ditikrushna/worktree-ports",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "ports",
+        "title": "Worktree ports",
+        "icon": "globe",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "refresh",
+        "title": "Worktree ports: Refresh"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    }
+  ]
+}
