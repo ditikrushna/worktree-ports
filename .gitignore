@@ -2,3 +2,5 @@ node_modules/
 .orca/
 .DS_Store
 *.log
+coverage/
+*.tsbuildinfo

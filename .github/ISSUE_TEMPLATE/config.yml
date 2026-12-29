@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/ditikrushna/worktree-ports/security/advisories/new
+    about: Report a vulnerability privately. Do not open a public issue.
+  - name: Orca product support
+    url: https://orca.dev/docs
+    about: Questions about Orca itself belong with the Orca project.

@@ -1,0 +1,29 @@
+{
+  "name": "worktree-ports",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Orca plugin that maps local ports to worktrees and opens the matching preview.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ditikrushna/worktree-ports.git"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "orca": "node scripts/orca.mjs",
+    "types": "node scripts/orca.mjs plugin types .",
+    "validate": "node scripts/orca.mjs plugin validate .",
+    "inspect": "node scripts/orca.mjs plugin inspect .",
+    "check": "node scripts/orca.mjs plugin check .",
+    "test": "node scripts/orca.mjs plugin test .",
+    "typecheck": "npm run types && tsc -p .",
+    "ci": "npm run validate && npm run check && npm run test && npm run typecheck",
+    "dev": "node scripts/orca.mjs plugin dev load ."
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3"
+  }
+}

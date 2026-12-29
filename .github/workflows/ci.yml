@@ -1,0 +1,124 @@
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  ORCA_VERSION: 1.4.326
+  ORCA_DEB_SHA256: d6cbbfd9d2450255ed8390331945f597a504662572e049b277b6c03d08b52efa
+  ORCA_WIN_SHA256: cf6863de9fe14456745c42846596471e520a793fbbca100b0198857674f18508
+  ORCA_MAC_SHA256: 2357830e6a9efbd0e3fe669d9d707f42fdf179d5d90ff2f17fd79b559d46dc83
+  ORCA_MIN_VERSION: 1.4.248
+  ORCA_MIN_DEB_SHA256: 3dee1b7d597b5a2914539dc995d9e4e1547e3bafb1e679295d5884f439cb4082
+
+jobs:
+  linux:
+    name: linux · orca ${{ matrix.orca }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - orca: "1.4.326"
+            deb: orca-ide_1.4.326_amd64.deb
+            sha256: d6cbbfd9d2450255ed8390331945f597a504662572e049b277b6c03d08b52efa
+            typecheck: true
+          - orca: "1.4.248"
+            deb: orca-ide_1.4.248_amd64.deb
+            sha256: 3dee1b7d597b5a2914539dc995d9e4e1547e3bafb1e679295d5884f439cb4082
+            typecheck: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Orca CLI
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o orca.deb \
+            "https://github.com/stablyai/orca/releases/download/v${{ matrix.orca }}/${{ matrix.deb }}"
+          echo "${{ matrix.sha256 }}  orca.deb" | sha256sum -c -
+          dpkg-deb -x orca.deb orca
+          echo "$RUNNER_TEMP/orca/opt/Orca/resources/bin" >> "$GITHUB_PATH"
+      - run: orca-ide --version
+      - run: orca-ide plugin inspect .
+      - run: orca-ide plugin validate .
+      - run: orca-ide plugin check .
+      - run: orca-ide plugin test .
+      - name: Type check
+        if: matrix.typecheck
+        shell: bash
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          orca-ide plugin types .
+          ./node_modules/.bin/tsc -p .
+
+  windows:
+    name: windows · orca 1.4.326
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Orca CLI
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o orca-setup.exe \
+            "https://github.com/stablyai/orca/releases/download/v${ORCA_VERSION}/orca-windows-setup.exe"
+          echo "${ORCA_WIN_SHA256}  orca-setup.exe" | sha256sum -c -
+          7z x -y -oouter orca-setup.exe '$PLUGINSDIR/app-64.7z' > /dev/null
+          7z x -y -oorca 'outer/$PLUGINSDIR/app-64.7z' > /dev/null
+          cygpath -w "$RUNNER_TEMP/orca/resources/bin" >> "$GITHUB_PATH"
+      - run: orca --version
+      - run: orca plugin inspect .
+      - run: orca plugin validate .
+      - run: orca plugin check .
+      - run: orca plugin test .
+
+  macos:
+    name: macos · orca 1.4.326
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Orca CLI
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o orca-mac.zip \
+            "https://github.com/stablyai/orca/releases/download/v${ORCA_VERSION}/Orca-${ORCA_VERSION}-arm64-mac.zip"
+          echo "${ORCA_MAC_SHA256}  orca-mac.zip" | shasum -a 256 -c -
+          ditto -x -k orca-mac.zip orca
+          echo "$RUNNER_TEMP/orca/Orca.app/Contents/Resources/bin" >> "$GITHUB_PATH"
+      - run: orca --version
+      - run: orca plugin inspect .
+      - run: orca plugin validate .
+      - run: orca plugin check .
+      - run: orca plugin test .

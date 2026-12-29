@@ -1,0 +1,47 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: github release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install Orca CLI
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o orca.deb \
+            "https://github.com/stablyai/orca/releases/download/v1.4.326/orca-ide_1.4.326_amd64.deb"
+          echo "d6cbbfd9d2450255ed8390331945f597a504662572e049b277b6c03d08b52efa  orca.deb" | sha256sum -c -
+          dpkg-deb -x orca.deb orca
+          echo "$RUNNER_TEMP/orca/opt/Orca/resources/bin" >> "$GITHUB_PATH"
+      - name: Check tag matches manifest
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(node -p "require('./orca-plugin.json').version")"
+          if [ "$tag" != "$version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match orca-plugin.json version $version"
+            exit 1
+          fi
+      - run: orca-ide plugin validate .
+      - run: orca-ide plugin check .
+      - run: orca-ide plugin test .
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
