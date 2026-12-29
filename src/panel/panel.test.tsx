@@ -1,6 +1,6 @@
 import { assert, mockHost, mount, test } from 'orca/testing'
 import * as panel from './panel'
-import type { PortSnapshot } from './protocol'
+import type { PortSnapshot } from '../shared/protocol'
 
 const filled: PortSnapshot = {
   scannedAt: 1,

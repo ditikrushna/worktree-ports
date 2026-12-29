@@ -1,7 +1,7 @@
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
 import { resetOrcaRunner, setOrcaRunner } from './orca-cli'
 import * as main from './worker'
-import './protocol'
+import '../shared/protocol'
 
 const workspace = {
   id: 'ws-portfolio',

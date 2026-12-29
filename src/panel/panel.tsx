@@ -13,7 +13,7 @@ import {
   Text,
   type PanelContext
 } from 'orca'
-import type { PortSnapshot, WorktreePorts } from './protocol'
+import type { PortSnapshot, WorktreePorts } from '../shared/protocol'
 
 const snapshot = atom<PortSnapshot | null>(null)
 const busy = atom(false)

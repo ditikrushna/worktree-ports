@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "worktree-ports",
   "name": "Worktree ports",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "See which local port belongs to which worktree, and open that preview.",
   "author": {
     "name": "ditikrushna",
@@ -11,19 +11,38 @@
   },
   "repository": "https://github.com/ditikrushna/worktree-ports",
   "license": "MIT",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Worktree ports listing servers from two worktrees and opening the portfolio preview"
+  },
+  "screenshots": [
+    {
+      "path": "images/panel-dark.png",
+      "alt": "The Worktree ports panel listing local servers grouped by worktree",
+      "caption": "Servers grouped by worktree",
+      "theme": "dark"
+    },
+    {
+      "path": "images/preview-light.png",
+      "alt": "Open preview loading the portfolio server beside the Worktree ports panel",
+      "caption": "Open preview from the owning worktree",
+      "theme": "light"
+    }
+  ],
   "engines": {
     "orca": ">=1.4.248"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
-  "main": "src/worker.ts",
+  "main": "src/worker/worker.ts",
   "contributes": {
     "panels": [
       {
         "id": "ports",
         "title": "Worktree ports",
         "icon": "globe",
-        "entry": "src/panel.tsx",
+        "entry": "src/panel/panel.tsx",
         "ui": "components"
       }
     ],
