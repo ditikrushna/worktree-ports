@@ -1,7 +1,7 @@
 import type { OrcaWorkerApi } from 'orca/worker'
 import { runOrcaJson } from './orca-cli'
-import { groupWorkspacePorts, isHttpUrl, type DetectedPort } from './ports'
-import type { PortSnapshot } from './protocol'
+import { groupWorkspacePorts, isHttpUrl, type DetectedPort } from '../shared/ports'
+import type { PortSnapshot } from '../shared/protocol'
 
 type PortsResult = {
   ok?: boolean

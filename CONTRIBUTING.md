@@ -66,16 +66,15 @@ release, and also against the minimum supported Orca on Linux.
 
 | Path | Role |
 | --- | --- |
-| `orca-plugin.json` | Manifest, panel, command, and capabilities |
-| `src/panel.tsx` | Sidebar UI |
-| `src/worker.ts` | Port scan, preview open, and commands |
-| `src/ports.ts` | Grouping and preview URL helpers |
-| `src/protocol.ts` | Panel and worker request types |
-| `src/*.test.ts(x)` | Unit and panel tests |
-| `src/panel.check.ts` | Live panel check scenario |
+| `orca-plugin.json` | Manifest, panel, command, capabilities, and listing images |
+| `images/` | Icon, cover, and screenshots for the plugin page |
+| `src/panel/` | Sidebar UI, panel tests, and the live check scenario |
+| `src/worker/` | Port scan, preview open, commands, and Orca CLI calls |
+| `src/shared/` | Grouping helpers and panel/worker request types |
+| `scripts/orca.mjs` | Picks `orca` or `orca-ide` for npm scripts |
 
-Keep panel and worker messages in `src/protocol.ts`. Prefer pure helpers in
-`src/ports.ts` so grouping stays easy to test.
+Keep panel and worker messages in `src/shared/protocol.ts`. Prefer pure helpers in
+`src/shared/ports.ts` so grouping stays easy to test.
 
 ## Pull requests
 

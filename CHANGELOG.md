@@ -7,6 +7,17 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-29
+
+### Added
+
+- Listing icon, cover, and screenshots for the plugin page.
+
+### Changed
+
+- Grouped source files into `src/panel`, `src/worker`, and `src/shared`.
+- Documented the project layout and scan flow in the README.
+
 ## [0.1.1] - 2026-12-29
 
 ### Added

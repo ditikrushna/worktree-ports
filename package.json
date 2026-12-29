@@ -1,6 +1,6 @@
 {
   "name": "worktree-ports",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Orca plugin that maps local ports to worktrees and opens the matching preview.",
   "license": "MIT",
