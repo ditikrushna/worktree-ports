@@ -1,8 +1,10 @@
 name: ci
 
 on:
+  # Branches are checked by their pull request. Running on push too would queue
+  # a second macOS job for the same commit.
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
     branches: [main]
 
