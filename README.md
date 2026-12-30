@@ -15,6 +15,7 @@ When several agents each start a dev server, Orca’s built-in Ports tab only co
 - Lists local workspace HTTP servers across open worktrees
 - Groups each server under the worktree that owns it
 - Opens the preview in that worktree’s Orca browser
+- Copies a preview URL to the clipboard
 - Refreshes from the panel button, the command palette, or while the panel stays visible
 
 The plugin does not stop processes, assign ports, or forward SSH ports.
@@ -23,6 +24,7 @@ The plugin does not stop processes, assign ports, or forward SSH ports.
 
 - Orca 1.4.248 or newer
 - Local worktrees on this machine
+- On Linux, `wl-copy`, `xclip`, or `xsel` to copy preview URLs
 
 ## Install
 
@@ -49,7 +51,7 @@ worktree-ports/
 ├── images/              Icon, cover, and screenshots
 ├── src/
 │   ├── panel/           Sidebar UI and panel tests
-│   ├── worker/          Port scan, preview open, and Orca CLI calls
+│   ├── worker/          Port scan, preview open, clipboard, and Orca CLI calls
 │   └── shared/          Grouping helpers and panel/worker types
 ├── scripts/             Cross-platform Orca CLI helper
 └── .github/             CI, release, issue, and pull request templates

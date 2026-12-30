@@ -5,6 +5,7 @@ import {
   Card,
   EmptyState,
   Heading,
+  IconButton,
   plugin,
   read,
   Row,
@@ -13,11 +14,15 @@ import {
   Text,
   type PanelContext
 } from 'orca'
-import type { PortSnapshot, WorktreePorts } from '../shared/protocol'
+import type { PortEntry, PortSnapshot, WorktreePorts } from '../shared/protocol'
 
 const snapshot = atom<PortSnapshot | null>(null)
 const busy = atom(false)
 const actionError = atom<string | null>(null)
+const copiedPortId = atom<string | null>(null)
+// Kept apart from actionError, which every background refresh clears.
+const copyError = atom<string | null>(null)
+let copiedTimer: ReturnType<typeof setTimeout> | undefined
 
 async function refresh(): Promise<void> {
   set(busy, true)
@@ -43,13 +48,32 @@ async function openPreview(group: WorktreePorts, previewUrl: string): Promise<vo
   }
 }
 
+async function copyUrl(port: PortEntry): Promise<void> {
+  clearTimeout(copiedTimer)
+  set(copiedPortId, null)
+  try {
+    await plugin.request('ports.copy', { previewUrl: port.previewUrl })
+    set(copyError, null)
+    set(copiedPortId, port.id)
+    clearTimeout(copiedTimer)
+    copiedTimer = setTimeout(() => set(copiedPortId, null), 2000)
+  } catch (error) {
+    set(copyError, error instanceof Error ? error.message : 'Could not copy the URL.')
+  }
+}
+
 export function setup(ctx: PanelContext): void {
   ctx.subscriptions.push(plugin.on('ports.changed', (payload) => set(snapshot, payload)))
   void refresh()
   const timer = setInterval(() => {
     if (read(ctx.visible) && !read(busy)) void refresh()
   }, 4000)
-  ctx.subscriptions.push({ dispose: () => clearInterval(timer) })
+  ctx.subscriptions.push({
+    dispose: () => {
+      clearInterval(timer)
+      clearTimeout(copiedTimer)
+    }
+  })
 }
 
 export default function Panel() {
@@ -71,6 +95,11 @@ export default function Panel() {
       {error ? (
         <Callout tone="danger" title="Scan failed">
           {error}
+        </Callout>
+      ) : null}
+      {read(copyError) ? (
+        <Callout tone="danger" title="Copy failed">
+          {read(copyError)}
         </Callout>
       ) : null}
       {current === null ? (
@@ -97,13 +126,26 @@ export default function Panel() {
                       {port.processName} · {port.previewUrl}
                     </Text>
                   </Stack>
-                  <Button
-                    size="sm"
-                    disabled={read(busy)}
-                    onPress={() => void openPreview(group, port.previewUrl)}
-                  >
-                    Open preview
-                  </Button>
+                  <Row gap="xs" align="center">
+                    <IconButton
+                      size="sm"
+                      variant="ghost"
+                      icon={read(copiedPortId) === port.id ? 'check' : 'copy'}
+                      label={
+                        read(copiedPortId) === port.id
+                          ? `Copied ${port.previewUrl}`
+                          : `Copy ${port.previewUrl}`
+                      }
+                      onPress={() => void copyUrl(port)}
+                    />
+                    <Button
+                      size="sm"
+                      disabled={read(busy)}
+                      onPress={() => void openPreview(group, port.previewUrl)}
+                    >
+                      Open preview
+                    </Button>
+                  </Row>
                 </Row>
               ))}
             </Stack>

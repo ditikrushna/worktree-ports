@@ -28,6 +28,7 @@ declare module 'orca' {
       input: { workspaceId: string; previewUrl: string }
       output: { opened: true }
     }
+    'ports.copy': { input: { previewUrl: string }; output: { copied: true } }
   }
   interface PluginPanelEvents {
     'ports.changed': PortSnapshot

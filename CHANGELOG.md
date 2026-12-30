@@ -7,6 +7,10 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Copy button on each server that copies its preview URL.
+
 ## [0.1.2] - 2026-12-29
 
 ### Added

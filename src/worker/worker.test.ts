@@ -1,4 +1,5 @@
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
+import { resetClipboardWriter, setClipboardWriter } from './clipboard'
 import { resetOrcaRunner, setOrcaRunner } from './orca-cli'
 import * as main from './worker'
 import '../shared/protocol'
@@ -87,6 +88,24 @@ test('opens the owning worktree preview in the built-in browser', async () => {
   ])
   await worker.deactivate()
   resetOrcaRunner()
+})
+
+test('copies a preview URL and refuses anything that is not http', async () => {
+  const copied: string[] = []
+  setClipboardWriter(async (text) => {
+    copied.push(text)
+  })
+  const worker = await mountWorker(main, { host: mockHost({}) })
+  assert.deepEqual(await worker.request('ports.copy', { previewUrl: 'http://127.0.0.1:5199' }), {
+    copied: true
+  })
+  await assert.rejects(
+    worker.request('ports.copy', { previewUrl: 'file:///etc/hosts' }),
+    /must be http or https/
+  )
+  assert.deepEqual(copied, ['http://127.0.0.1:5199'])
+  await worker.deactivate()
+  resetClipboardWriter()
 })
 
 test('asks for an open local worktree when none are listed', async () => {
