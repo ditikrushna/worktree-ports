@@ -1,4 +1,5 @@
 import type { OrcaWorkerApi } from 'orca/worker'
+import { copyText } from './clipboard'
 import { runOrcaJson } from './orca-cli'
 import { groupWorkspacePorts, isHttpUrl, type DetectedPort } from '../shared/ports'
 import type { PortSnapshot } from '../shared/protocol'
@@ -80,6 +81,14 @@ async function openPreview(
   return { opened: true }
 }
 
+async function copyPreview(previewUrl: string): Promise<{ copied: true }> {
+  if (!isHttpUrl(previewUrl)) {
+    throw Object.assign(new Error('Preview URL must be http or https.'), { code: 'invalid_params' })
+  }
+  await copyText(previewUrl)
+  return { copied: true }
+}
+
 export default function activate(orca: OrcaWorkerApi): void {
   orca.panels.handle('ports.list', async () => scan(orca))
 
@@ -88,6 +97,8 @@ export default function activate(orca: OrcaWorkerApi): void {
     orca.panels.post('ports.changed', await scan(orca))
     return result
   })
+
+  orca.panels.handle('ports.copy', async ({ previewUrl }) => copyPreview(previewUrl))
 
   orca.commands.register('refresh', async () => {
     const snapshot = await scan(orca)
